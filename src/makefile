@@ -1,0 +1,162 @@
+// const char* time_stamp = "$Date: 2008-09-08 11:17:33 +1200 (Mon, 08 Sep 2008) $\n";
+# DEBUG =
+# DEBUG = -D_D0_
+# DEBUG = -D_D1_
+# DEBUG = -D_D2_
+# DEBUG = -D_D2_ -lefence
+# DEBUG = -pg  # Enable profiling with gprof
+
+#BETADIFF = $(HOME)/betadiff/betadiff1
+#NEWRAN=$(HOME)/newran/newran_02C
+BETADIFF_PATH = $(BETADIFF)
+BETADIFF_HEADER = $(BETADIFF_PATH)/betadiff.h
+BETADIFF_LIB_HEADER = $(BETADIFF_PATH)/betadiff.h
+DEVELOPMENT_PATH = $(HOME)/modelling/seabird/src
+DEVELOPMENT_HEADER = $(DEVELOPMENT_PATH)/development.h
+DEPENDENCY = makefile GetPot/GetPot.hpp
+
+I_BETADIFF =   -I$(BETADIFF_PATH)/ADOLC18/SRC -I$(BETADIFF_PATH)
+L_BETADIFF = -L$(BETADIFF_PATH)/ADOLC18/SRC -L$(BETADIFF_PATH) -lbd -lad -lm -lstdc++ -static
+
+ifeq ($(MINGW),TRUE) # MS-Windows MINGW compilation
+  CREATE_ICON= windres -i seabird.rc -o icon.o
+  MINGW_OPTIONS= -Lc:/winnt/system32 -static icon.o
+else
+  MINGW_OPTIONS=
+  CREATE_ICON=
+endif
+ifeq ($(ATHLON64),TRUE) #Athlon64 processor (Linux)
+  CXXFLAGS= -O2 -funroll-loops -mtune=athlon64 -m64 -fomit-frame-pointer # -O0
+else
+  # Notes: Flags of "-march=pentium4 -mfpmath=sse -fomit-frame-pointer -funroll-loops -ffastmath -O3"
+  #                 much improved speed, but appears to create errors in calculating inverse matricies
+  #        Flags of "-march=pentium4 -mfpmath=sse -fomit-frame-pointer -funroll-loops -O3"
+  #                 no speed improvement over "-O2 -funroll-loops", but much larger file size
+  CXXFLAGS= # -O2 -funroll-loops -fomit-frame-pointer # -O0
+endif
+
+all: VERSION seabird 
+
+clean:
+	rm *.o
+
+# Create list of IDs for casal version number
+VERSION:
+	svn_version --format C++ --quiet --path . --recursive
+
+# Compile by cpp file, and allow optimisation
+development.o: development.cpp development.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c development.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+parser.o: parser.cpp parser.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c parser.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+dictionary.o: dictionary.cpp dictionary.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c dictionary.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$ -O0 -fno-omit-frame-pointer\
+	$(DEBUG)
+
+parameter_set.o: parameter_set.cpp parameter_set.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c parameter_set.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+model.o: model.cpp   dictionary.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c model.cpp -o model.o \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+population_processes.o: population_processes.cpp population_processes.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c population_processes.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+population_section.o: population_section.cpp population_section.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c population_section.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+estimation_section.o: estimation_section.cpp estimation_section.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c estimation_section.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+observations.o: observations.cpp observations.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c observations.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+likelihoods.o: likelihoods.cpp likelihoods.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c likelihoods.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+priors.o: priors.cpp priors.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c priors.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+penalties.o: penalties.cpp penalties.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c penalties.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+output.o: output.cpp output.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+	$(COMPILER) -c output.cpp \
+	-ftemplate-depth-20 \
+	$(I_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(DEBUG)
+
+
+seabird: makefile development.o parser.o dictionary.o parameter_set.o population_processes.o population_section.o estimation_section.o output.o observations.o likelihoods.o priors.o penalties.o model.o 
+	$(CREATE_ICON)
+	$(COMPILER) -o seabird development.o parser.o parameter_set.o dictionary.o population_processes.o population_section.o estimation_section.o output.o observations.o likelihoods.o priors.o penalties.o model.o \
+	$(L_BETADIFF) \
+	$(FAST) \
+	$(CXXFLAGS) \
+	$(MINGW_OPTIONS) \
+	$(DEBUG)
+

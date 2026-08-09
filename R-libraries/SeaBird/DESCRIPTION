@@ -1,0 +1,11 @@
+Package: SeaBird
+Title: Read SeaBird output file into R
+Version: 1.0
+Date: 2011-06-15
+Author: Dan Fu
+Description: A set of R functions for extracting an SeaBird output file into R.
+Maintainer: Dan Fu <d.fu@niwa.co.nz>
+License: NIWA. See the SeaBird User Manual for license details.
+URL: http://www.niwa.co.nz
+Copyright: National Institute of Water & Atmospheric Research (NIWA).
+LazyLoad: yes

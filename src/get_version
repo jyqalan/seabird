@@ -1,0 +1,42 @@
+#!/bin/bash
+
+#######################################################################
+# Script to generate the UTC time of the latest  revision and the     #
+# associated revision number from the SEABIRD/BETADIFF/NEWRAN libraries #
+# in SVN                                                              #
+# Author: A. Dunn                                                     #
+# Date : 27 August 2008                                               #
+#######################################################################
+
+rm -f ID_list.dat
+SEABIRD=~/SEABIRD/src/
+BETADIFF=~/betadiff/betadiff1/
+NEWRAN=~/newran/newran_02C/src/
+
+# Get revision date
+svn info $SEABIRD$BETADIFF $NEWRAN --xml --incremental > tmp1
+grep "<date>" tmp1 > tmp2
+grep "<date>" tmp1 > tmp2
+sort tmp2 > tmp1
+tail -n1 tmp1 > tmp2
+tmp1=`sed -e 's,T, ,' tmp2`
+echo -n "const char* time_stamp = \"" > ID_list.dat
+echo -n ${tmp1:6:19} >> ID_list.dat
+
+# Get revision number
+svn info $SEABIRD$BETADIFF $NEWRAN > tmp1
+grep "Last Changed Rev" tmp1 > tmp2
+sort tmp2 > tmp1
+tmp1=`tail -n1 tmp1`
+echo -n " (rev." >> ID_list.dat
+echo -n ${tmp1:17:25} >> ID_list.dat
+echo -n ")" >> ID_list.dat
+
+# Write end of line
+echo "\";" >> ID_list.dat
+
+#clean-up
+rm -f tmp1 tmp2
+
+# exit
+exit
