@@ -31,7 +31,9 @@ for tool in make g++; do
 done
 
 if [ "$1" = "clean" ]; then
-  find . \( -name '*.o' -o -name '*.a' \) -type f -delete
+  shopt -s globstar nullglob
+  files=(**/*.o **/*.a)
+  [ ${#files[@]} -eq 0 ] || rm -f -- "${files[@]}" || exit 1
   echo "Intermediate files deleted."
   exit 0
 fi
