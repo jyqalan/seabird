@@ -1,10 +1,5 @@
 #!/bin/bash
 
-cd ~
-svn update newran/newran_02C/
-svn update betadiff/betadiff1/
-svn update seabird/src/
-
 cd ~/betadiff/betadiff1/
 make
 cd ~/seabird/src/

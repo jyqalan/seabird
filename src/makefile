@@ -35,14 +35,12 @@ else
   CXXFLAGS= # -O2 -funroll-loops -fomit-frame-pointer # -O0
 endif
 
-all: VERSION seabird 
+all: seabird 
 
 clean:
 	rm *.o
 
 # Create list of IDs for casal version number
-VERSION:
-	svn_version --format C++ --quiet --path . --recursive
 
 # Compile by cpp file, and allow optimisation
 development.o: development.cpp development.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
