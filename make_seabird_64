@@ -5,7 +5,7 @@
 #   ./make_seabird_64          build
 #   ./make_seabird_64 clean    delete the intermediate files, to force a full rebuild
 #
-# On Windows, run make_seabird_64.bat instead. It needs Git, TDM-GCC and Rtools.
+# On Windows, run make_seabird_64.bat instead. It needs Git, MSYS2 (UCRT64 compiler) and Rtools.
 
 # This script finds the tools, then runs two makefiles, which hold the details:
 #   1. src/betadiff/makefile   builds the libraries
@@ -28,9 +28,9 @@ case "$(uname -s)" in
     # Rtools' make loses the Windows temporary folder unless it is passed on explicitly.
     # Find it first, because Rtools would give a different answer.
     T="$(cygpath -m "${TEMP:-/tmp}")"
-    # g++ comes from TDM-GCC and make from Rtools
+    # g++ comes from MSYS2 and make from Rtools
     for d in /c/rtools*/usr/bin; do [ -x "$d/make.exe" ] && PATH="$d:$PATH"; done
-    [ -x /c/TDM-GCC-64/bin/g++.exe ] && PATH="/c/TDM-GCC-64/bin:$PATH"
+    [ -x /c/msys64/ucrt64/bin/g++.exe ] && PATH="/c/msys64/ucrt64/bin:$PATH"
     SETTINGS=("TMP=$T" "TEMP=$T")
     ICON=(MINGW=TRUE)
     ;;

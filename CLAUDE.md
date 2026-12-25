@@ -17,7 +17,7 @@ On Windows:
 
 Results go in `bin`, which is not in Git: `seabird.exe` and the `SeaBird_*.zip` and `SeaBird_*.tar.gz` R packages.
 
-Windows needs Git, TDM-GCC (g++), Rtools (make) and R. The code is compiled as C++98 (`-std=gnu++98`). Many compiler warnings from betadiff, ADOL-C and newran are normal.
+Windows needs Git, MSYS2 with its UCRT64 compiler (g++, in `C:\msys64\ucrt64\bin`), Rtools (make) and R. The code is compiled as C++98 (`-std=gnu++98`). Many compiler warnings from betadiff, ADOL-C and newran are normal.
 
 ## Layout
 
