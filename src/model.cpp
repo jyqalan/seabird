@@ -45,9 +45,9 @@ int main(int argc, char* argv[])
   time_t t;
   t = time(NULL);
   SeaBird_header += ctime(&t);
-  // Print the version label, based on svn_version output, from the auto-generated header file 'version.h'
-  // giving the latest modification date and time of source files
-  SeaBird_header += "v" + version + "-" + SOURCE_CONTROL_DATE + " (rev." + itos(SOURCE_CONTROL_REVISION) + ")  ";
+  // Print the version label, from 'version.h', giving the date and
+  // short id of the latest Git commit (set by the makefile)
+  SeaBird_header += "v" + version + "-" + SOURCE_CONTROL_DATE + " (rev. " + SOURCE_CONTROL_REVISION + ")  ";
   SeaBird_header += "(c) Copyright 2008-" + string(SOURCE_CONTROL_YEAR) + ", NIWA\n";
   if(USER_MODIFICATION_DESCRIPTION.size()>0)
     SeaBird_header += "WARNING: This is a modified version of SeaBird. " + USER_MODIFICATION_DESCRIPTION + '\n';

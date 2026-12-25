@@ -1,4 +1,4 @@
-// const char* time_stamp = "$Date: 2008-09-08 11:17:33 +1200 (Mon, 08 Sep 2008) $\n";
+# const char* time_stamp = "$Date: 2008-09-08 11:17:33 +1200 (Mon, 08 Sep 2008) $\n";
 # DEBUG =
 # DEBUG = -D_D0_
 # DEBUG = -D_D1_
@@ -40,7 +40,19 @@ all: seabird
 clean:
 	rm *.o
 
-# Create list of IDs for casal version number
+# Version label: date and short id of the latest Git commit, passed to model.cpp (see version.h).
+# '-modified' is added when source files have changes that are not committed.
+# SeaBird.exe is left out of that check because every build replaces it.
+GIT_COMMIT := $(shell git log -1 --format=%h)
+GIT_DATE := $(shell git log -1 --date=short --format=%cd)
+GIT_MODIFIED := $(if $(shell git status --porcelain --untracked-files=no -- . :!SeaBird.exe),-modified)
+ifneq ($(GIT_COMMIT),)
+  VERSION_FLAGS = -DGIT_COMMIT=\"$(GIT_COMMIT)$(GIT_MODIFIED)\" -DGIT_DATE=\"$(GIT_DATE)\"
+endif
+
+# model.o depends on this so that it is always recompiled and the label is never out of date
+.PHONY: FORCE
+FORCE:
 
 # Compile by cpp file, and allow optimisation
 development.o: development.cpp development.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
@@ -76,8 +88,9 @@ parameter_set.o: parameter_set.cpp parameter_set.h $(BETADIFF_LIB_HEADER) $(DEVE
 	$(CXXFLAGS) \
 	$(DEBUG)
 
-model.o: model.cpp   dictionary.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
+model.o: model.cpp version.h dictionary.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY) FORCE
 	$(COMPILER) -c model.cpp -o model.o \
+	$(VERSION_FLAGS) \
 	-ftemplate-depth-20 \
 	$(I_BETADIFF) \
 	$(FAST) \
