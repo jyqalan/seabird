@@ -7,29 +7,42 @@
 #
 # On Windows, run make_seabird_64.bat instead. It needs Git, TDM-GCC and Rtools.
 
+# This script finds the tools, then runs two makefiles, which hold the details:
+#   1. src/betadiff/makefile   builds the libraries
+#   2. src/makefile            builds SeaBird
+# '|| exit 1' means: if this step fails, stop.
+
+# Work from the src folder, wherever this script was started
 cd "$(dirname "$0")/src" || exit 1
 
+# Settings for Linux. The 'case' part below changes them on Windows.
+#   SETTINGS  extra settings passed to make
+#   ICON      asks for the SeaBird icon to be included (Windows only)
+#   PROGRAM   where to write the program
 SETTINGS=()
 ICON=()
 PROGRAM=../bin/seabird
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*)
     PROGRAM=../bin/seabird.exe
+    # Rtools' make loses the Windows temporary folder unless it is passed on explicitly.
+    # Find it first, because Rtools would give a different answer.
+    T="$(cygpath -m "${TEMP:-/tmp}")"
     # g++ comes from TDM-GCC and make from Rtools
     for d in /c/rtools*/usr/bin; do [ -x "$d/make.exe" ] && PATH="$d:$PATH"; done
     [ -x /c/TDM-GCC-64/bin/g++.exe ] && PATH="/c/TDM-GCC-64/bin:$PATH"
-    # Rtools' make loses the Windows temporary folder unless it is passed on explicitly
-    T="$(cygpath -m "${TEMP:-/tmp}")"
     SETTINGS=("TMP=$T" "TEMP=$T")
     ICON=(MINGW=TRUE)
     ;;
 esac
 export PATH
 
+# Stop with a clear message if a tool is missing
 for tool in make g++; do
   command -v $tool > /dev/null || { echo "Cannot find $tool, which is needed to build SeaBird."; exit 1; }
 done
 
+# "clean" only deletes files that a build can make again
 if [ "$1" = "clean" ]; then
   shopt -s globstar nullglob
   files=(**/*.o **/*.a)
@@ -38,9 +51,12 @@ if [ "$1" = "clean" ]; then
   exit 0
 fi
 
+# Step 1: the libraries
 echo "Building betadiff, ADOL-C and newran ..."
 make -C betadiff "${SETTINGS[@]}" libbd.a || { echo "BUILD FAILED (betadiff)"; exit 1; }
+# Step 2: SeaBird itself. -j4 compiles up to four files at the same time.
 echo "Building SeaBird ..."
 make -j4 "${SETTINGS[@]}" "${ICON[@]}" PROGRAM="$PROGRAM" || { echo "BUILD FAILED (SeaBird)"; exit 1; }
+# Remove debugging information, to make the program file smaller
 strip "$PROGRAM"
 echo "Done. The new program is $(cd ../bin && pwd)/$(basename "$PROGRAM")"

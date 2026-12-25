@@ -1,4 +1,25 @@
 # const char* time_stamp = "$Date: 2008-09-08 11:17:33 +1200 (Mon, 08 Sep 2008) $\n";
+#
+# HOW THIS FILE WORKS
+#
+# It tells 'make' how to turn the .cpp files into the SeaBird program:
+#   1. compile each .cpp file into an object file (.o)
+#   2. link all the .o files and the betadiff library into one program
+# 'make' only repeats the steps whose files have changed.
+#
+# Normally you do not run this file yourself: make_seabird_64 does it for you.
+#
+# HOW TO READ A RULE
+#   target: files it needs
+#           command that makes the target   (this line must start with a tab)
+# $(NAME) means "put the value of NAME here". A \ at the end of a line means
+# the command continues on the next line. ?= sets a value unless you gave one.
+#
+# TO ADD A NEW .cpp FILE
+#   1. copy one of the rules below (e.g. penalties.o) and change the names in it
+#   2. add the new .o file to the two lists in the 'seabird' rule at the end
+
+# DEBUG switches on extra messages for finding faults. Remove one # to use it.
 # DEBUG =
 # DEBUG = -D_D0_
 # DEBUG = -D_D1_
@@ -9,11 +30,14 @@
 # Defaults, so that 'make' works without any settings. Each can be overridden, e.g. make FAST=-O0
 # The code is written in the older C++98 style.
 COMPILER ?= g++ -std=gnu++98
+# Optimisation level: -O2 makes a fast program, -O0 is better for debugging.
 FAST ?= -O2
+# Folder that holds the betadiff library
 BETADIFF ?= betadiff
 # The program goes in ../bin so that a build never replaces the old src/SeaBird.exe
 PROGRAM ?= ../bin/seabird
 
+# If any of these header files changes, everything is compiled again
 BETADIFF_PATH = $(BETADIFF)
 BETADIFF_HEADER = $(BETADIFF_PATH)/betadiff.h
 BETADIFF_LIB_HEADER = $(BETADIFF_PATH)/betadiff.h
@@ -21,9 +45,14 @@ DEVELOPMENT_PATH = .
 DEVELOPMENT_HEADER = $(DEVELOPMENT_PATH)/development.h
 DEPENDENCY = makefile GetPot/GetPot.hpp
 
+# -I: folders to search for header files (.h), used when compiling
+# -L: folders to search for libraries, used when linking
+# -l: libraries to link: bd = betadiff, ad = ADOL-C, m = maths, stdc++ = standard C++
+# -static: put the libraries inside the program, so it runs without extra files
 I_BETADIFF =   -I$(BETADIFF_PATH)/ADOLC18/SRC -I$(BETADIFF_PATH)
 L_BETADIFF = -L$(BETADIFF_PATH)/ADOLC18/SRC -L$(BETADIFF_PATH) -lbd -lad -lm -lstdc++ -static
 
+# On Windows, also put the SeaBird icon in the program
 ifeq ($(MINGW),TRUE) # MS-Windows MINGW compilation
   CREATE_ICON= windres -i seabird.rc -o icon.o
   MINGW_OPTIONS= -Lc:/winnt/system32 -static icon.o
@@ -31,6 +60,7 @@ else
   MINGW_OPTIONS=
   CREATE_ICON=
 endif
+# Extra compiler options. ATHLON64 is an old setting for one type of Linux machine.
 ifeq ($(ATHLON64),TRUE) #Athlon64 processor (Linux)
   CXXFLAGS= -O2 -funroll-loops -mtune=athlon64 -m64 -fomit-frame-pointer # -O0
 else
@@ -41,8 +71,10 @@ else
   CXXFLAGS= # -O2 -funroll-loops -fomit-frame-pointer # -O0
 endif
 
+# 'make' on its own builds this
 all: seabird 
 
+# 'make clean' deletes the object files, so the next build starts from scratch
 clean:
 	rm *.o
 
@@ -60,7 +92,7 @@ endif
 .PHONY: FORCE
 FORCE:
 
-# Compile by cpp file, and allow optimisation
+# STEP 1: compile each .cpp file into a .o file. The rules are all alike.
 development.o: development.cpp development.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEPENDENCY)
 	$(COMPILER) -c development.cpp \
 	-ftemplate-depth-20 \
@@ -168,6 +200,7 @@ output.o: output.cpp output.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEP
 	$(DEBUG)
 
 
+# STEP 2: link everything into the program
 seabird: makefile development.o parser.o dictionary.o parameter_set.o population_processes.o population_section.o estimation_section.o output.o observations.o likelihoods.o priors.o penalties.o model.o 
 	$(CREATE_ICON)
 	mkdir -p $(dir $(PROGRAM))

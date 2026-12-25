@@ -1,5 +1,19 @@
 # const char* time_stamp = "$Date: 2009-04-28 17:09:02 +1200 (Tue, 28 Apr 2009) $\n";
 
+#
+# HOW THIS FILE WORKS
+#
+# It builds the libraries that SeaBird needs. A library (.a file) is a bundle
+# of compiled code that is linked into a program:
+#   libad.a = ADOL-C, which calculates derivatives for the estimation
+#   libbd.a = betadiff, which finds the best parameter values, plus newran,
+#             which makes random numbers
+# libbd_unchecked.a is a faster betadiff without range checks. SeaBird does not
+# use it.
+#
+# make_seabird_64 runs this file first, then ../makefile, which explains how to
+# read a makefile.
+
 # Defaults, so that 'make' works without any settings. They are passed on to the ADOL-C and newran makefiles.
 COMPILER ?= g++ -std=gnu++98
 FAST ?= -O2
@@ -23,6 +37,7 @@ ifeq ($(ATHLON64),TRUE) #Athlon64 processor (Linux)
   CXXFLAGS= -O2 -funroll-loops -mtune=athlon64 -m64 -fomit-frame-pointer
 endif
 
+# Where the ADOL-C and newran source code is
 AD = ADOLC18/SRC
 ADDRIVERS = ADOLC18/SRC/DRIVERS
 ADSPARSE = ADOLC18/SRC/SPARSE
@@ -35,6 +50,7 @@ SHELL = /bin/bash
 
 all: libbd.a libbd_unchecked.a
 
+# betadiff library: compile newran, build ADOL-C, then bundle betadiff and newran
 libbd.a: makefile betadiff.o libad.a
 	cd $(NEWRAN_PATH); \
 	make -f makefile.gnu newran.o extreal.o myexcept.o
@@ -42,6 +58,7 @@ libbd.a: makefile betadiff.o libad.a
 	ar rcv libbd.a betadiff.o $(NEWRAN_PATH)/newran.o $(NEWRAN_PATH)/extreal.o $(NEWRAN_PATH)/myexcept.o
 	chmod og+r libbd.a
 
+# The same without range checks (not used by SeaBird)
 libbd_unchecked.a: makefile betadiff_unchecked.o libad.a
 	cd $(NEWRAN_PATH); \
 	make -f makefile.gnu newran.o extreal.o myexcept.o
@@ -53,6 +70,7 @@ libbd_unchecked.a: makefile betadiff_unchecked.o libad.a
 #	(./betadiff.test > test.out) >& test.err
 #	diff -b test.out betadiff.test.output
 
+# Compile betadiff itself
 betadiff.o: makefile betadiff.cpp betadiff.h
 	$(COMPILER) -c betadiff.cpp \
 	-I. -I./ADOLC18/SRC \
@@ -97,6 +115,8 @@ betadiff_unchecked.o: makefile betadiff.cpp betadiff.h
 #	$(FAST) \
 #	$(CXXFLAGS)
 
+# ADOL-C library. The long list is every file it is made from. ADOL-C has its own
+# makefile in ADOLC18/SRC, which does the work. The result is then copied here.
 libad.a: $(AD)/interfacesC.C $(AD)/dvlparms.h $(AD)/usrparms.h $(AD)/interfaces.h $(AD)/adalloc.h \
          $(AD)/adalloc.h $(AD)/fortutils.h $(ADDRIVERS)/driversc.cpp $(ADDRIVERS)/drivers.h \
          $(ADDRIVERS)/driversf.c $(ADDRIVERS)/odedriverscc.cc $(ADDRIVERS)/odedrivers.h \
@@ -112,6 +132,7 @@ libad.a: $(AD)/interfacesC.C $(AD)/dvlparms.h $(AD)/usrparms.h $(AD)/interfaces.
 	cp $(AD)/libad.a .
 	chmod og+r libad.a
 
+# 'make clean' deletes all compiled files
 clean:
 	cd ADOLC18/SRC; \
 	make clean; \
