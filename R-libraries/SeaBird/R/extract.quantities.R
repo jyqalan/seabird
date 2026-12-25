@@ -61,7 +61,7 @@ extract.quantities = function (file, path)
 			quantities[[header]] <- SeaBird.string.to.vector.of.numbers(temp[1])[1]
 		} else {
 		    temp.try <- try(SeaBird.convert.lines.to.matrix(temp), silent = TRUE)
-		    if(class(temp.try) != "try-error") {
+		    if(!inherits(temp.try, "try-error")) {
 		        quantities[[header]] <- temp.try
 		    } else if(any(temp == ".X") || any(temp == ".P")) {
 		        quantities[[header]] = extract.quantities.mark_recapture(temp)

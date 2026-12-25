@@ -7,20 +7,9 @@ SEABIRD extract package
 }
 \description{
 A set of R functions are available for reading/processing
-SEABIRD input and output files. For further information about
-SEABIRD, see the webpage http://www.niwa.co.nz/ncfa/tools/SeaBird/
+SEABIRD input and output files.
 }
 \details{
-\tabular{ll}{
-Package: \tab SeaBird\cr
-Version: \tab 2.20\cr
-Date: \tab 2008-02-14\cr
-License: \tab See the SEABIRD manual, or use 'SeaBird -l' at the command line to
-view the SEABIRD license.\cr
-Packaged: \tab Fri Feb 15 13:49:17 2008; dunn\cr
-Built: \tab R 2.6.1; ; 2008-02-15 13:49:39; windows\cr
-}
-
 Index:
 \preformatted{
 SeaBird-package           SEABIRD extract package
@@ -39,8 +28,6 @@ write.sbd.file          Writes an R object (created with
 }
 }
 \author{
-SEABIRD development team <SEABIRD@niwa.co.nz>
-
-Maintainer: SEABIRD development team <SEABIRD@niwa.co.nz>
+Dan Fu
 }
 \keyword{ package }

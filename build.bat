@@ -1,10 +1,6 @@
+@echo off
+rem Builds everything: the SeaBird program, then the SeaBird R library.
+rem Results: bin\seabird.exe and the SeaBird_*.zip and SeaBird_*.tar.gz files in bin.
 
-
-cd R-libraries
-call build.bat > build.log
-cd ..
-
-
-copy Manual\seabirdv100-2008-10-13.doc \\niwa.local\groups\Wellington\NIWAFisheries\bin\ /Y
-copy src\seabird.exe \\niwa.local\groups\Wellington\NIWAFisheries\bin\ /Y
-
+call "%~dp0make_seabird_64.bat" || exit /b 1
+call "%~dp0R-libraries\Build.bat" || exit /b 1

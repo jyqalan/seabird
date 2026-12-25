@@ -49,6 +49,8 @@ function(file, path="") {
     tmp<-tmp[!SeaBird.isin(tmp,c(""," ","\t"))]
     return(as.vector(paste(tmp,collapse=" ")))
     }))
+  # remove lines that held only spaces or tabs
+  res<-res[res!=""]
   ans<-list()
   print(paste("The 'sbd' input parameter file has",length(res[substring(res,1,1)=="@"]),"commands, and",length(res),"lines"))
   CommandCount<-0

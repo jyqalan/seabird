@@ -1,34 +1,26 @@
-# Get SPM Version
-VERSION<-system("..//src//SeaBird -h",intern=TRUE)[4]
-VERSION<-substring(VERSION,1,regexpr(" ",VERSION)-1)
-version.number<-substring(VERSION,2,regexpr("-",VERSION)-1)
-version.date<-substring(VERSION,regexpr("-",VERSION)+1)
+# Copies the version number and date of the SeaBird program into the R library.
+# Run from the R-libraries folder. If the program or its version cannot be
+# found, the library keeps the version it already has.
 
-# Build DESCRIPTION file
-filename<-"SeaBird/DESCRIPTION"
-cat("Package: SeaBird\nTitle: Read SeaBird output file into R\nVersion: ",file=filename)
-cat(version.number,file=filename,append=TRUE)
-cat("\nDate: ",file=filename,append=TRUE)
-cat(version.date,file=filename,append=TRUE)
-cat("\n",file=filename,append=TRUE)
-cat("Author: Dan Fu\n",file=filename,append=TRUE)
-cat("Description: A set of R functions for extracting an SeaBird output file into R.\n",file=filename,append=TRUE)
-cat("Maintainer: Dan Fu <d.fu@niwa.co.nz>\n",file=filename,append=TRUE)
-cat("License: NIWA. See the SeaBird User Manual for license details.\n",file=filename,append=TRUE)
-cat("URL: http://www.niwa.co.nz\n",file=filename,append=TRUE)
-cat("Copyright: National Institute of Water & Atmospheric Research (NIWA).\n",file=filename,append=TRUE)
-cat("LazyLoad: yes\n",file=filename,append=TRUE)
+programs <- c("../bin/seabird.exe", "../bin/seabird", "../src/SeaBird.exe")
+program <- programs[file.exists(programs)][1]
 
-# Create R function to return version number
-filename<-"SeaBird/R/SeaBird.binary.version.R"
-cat("\"SeaBird.binary.version\"<-\n",file=filename)
-cat("function() {\n",file=filename,append=T)
-cat(paste("return(\"",VERSION,"\")\n",sep=""),file=filename,append=T)
-cat("}\n",file=filename,append=T)
+version <- NA
+if (!is.na(program)) {
+  output <- system2(normalizePath(program), "-h", stdout = TRUE, stderr = FALSE)
+  version <- sub(" .*", "", grep("^v[0-9]", output, value = TRUE)[1])
+}
 
-# Write a polar.html file to report version number for the Wiki
-cat(paste("Version",VERSION),file="SeaBird.html")
+pattern <- "^v([0-9.]+)-([0-9]{4}-[0-9]{2}-[0-9]{2})$"
+if (grepl(pattern, version)) {
+  description <- readLines("SeaBird/DESCRIPTION")
+  description <- sub("^Version:.*", paste("Version:", sub(pattern, "\\1", version)), description)
+  description <- sub("^Date:.*", paste("Date:", sub(pattern, "\\2", version)), description)
+  writeLines(description, "SeaBird/DESCRIPTION")
 
-# Exit
-q()
-
+  writeLines(c('"SeaBird.binary.version"<-', "function() {", paste0('return("', version, '")'), "}"),
+             "SeaBird/R/SeaBird.binary.version.R")
+  cat("SeaBird version", version, "from", program, "\n")
+} else {
+  cat("SeaBird version not found, so the library keeps its current version\n")
+}

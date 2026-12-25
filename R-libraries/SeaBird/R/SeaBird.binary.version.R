@@ -1,4 +1,4 @@
 "SeaBird.binary.version"<-
 function() {
-return("v1.0-2011-06-15")
+return("v1.0-2026-12-25")
 }
