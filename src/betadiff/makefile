@@ -1,4 +1,10 @@
-// const char* time_stamp = "$Date: 2009-04-28 17:09:02 +1200 (Tue, 28 Apr 2009) $\n";
+# const char* time_stamp = "$Date: 2009-04-28 17:09:02 +1200 (Tue, 28 Apr 2009) $\n";
+
+# Defaults, so that 'make' works without any settings. They are passed on to the ADOL-C and newran makefiles.
+COMPILER ?= g++ -std=gnu++98
+FAST ?= -O2
+NEWRAN ?= newran_02C
+export COMPILER FAST
 
 # default
 MINGW_OPTIONS=
@@ -31,14 +37,14 @@ all: libbd.a libbd_unchecked.a
 
 libbd.a: makefile betadiff.o libad.a
 	cd $(NEWRAN_PATH); \
-	make -f makefile.gnu everything
+	make -f makefile.gnu newran.o extreal.o myexcept.o
 	make libad.a
 	ar rcv libbd.a betadiff.o $(NEWRAN_PATH)/newran.o $(NEWRAN_PATH)/extreal.o $(NEWRAN_PATH)/myexcept.o
 	chmod og+r libbd.a
 
 libbd_unchecked.a: makefile betadiff_unchecked.o libad.a
 	cd $(NEWRAN_PATH); \
-	make -f makefile.gnu everything
+	make -f makefile.gnu newran.o extreal.o myexcept.o
 	make libad.a
 	ar rcv libbd_unchecked.a betadiff_unchecked.o $(NEWRAN_PATH)/newran.o $(NEWRAN_PATH)/extreal.o $(NEWRAN_PATH)/myexcept.o
 	chmod og+r libbd_unchecked.a

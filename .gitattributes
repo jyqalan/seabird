@@ -1,0 +1,2 @@
+# Shell scripts need Unix line endings to run
+make_seabird_64 text eol=lf

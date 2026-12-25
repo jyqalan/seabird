@@ -1,10 +1,44 @@
 #!/bin/bash
+# Builds SeaBird and everything it needs (ADOL-C, newran and betadiff, in src/betadiff).
+# The new program is written to the bin folder. The old src/SeaBird.exe is not touched.
+#
+#   ./make_seabird_64          build
+#   ./make_seabird_64 clean    delete the intermediate files, to force a full rebuild
+#
+# On Windows, run make_seabird_64.bat instead. It needs Git, TDM-GCC and Rtools.
 
-cd ~/betadiff/betadiff1/
-make
-cd ~/seabird/src/
-make
-strip seabird
-cp seabird seabird_64
+cd "$(dirname "$0")/src" || exit 1
 
-exit
+SETTINGS=()
+ICON=()
+PROGRAM=../bin/seabird
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    PROGRAM=../bin/seabird.exe
+    # g++ comes from TDM-GCC and make from Rtools
+    for d in /c/rtools*/usr/bin; do [ -x "$d/make.exe" ] && PATH="$d:$PATH"; done
+    [ -x /c/TDM-GCC-64/bin/g++.exe ] && PATH="/c/TDM-GCC-64/bin:$PATH"
+    # Rtools' make loses the Windows temporary folder unless it is passed on explicitly
+    T="$(cygpath -m "${TEMP:-/tmp}")"
+    SETTINGS=("TMP=$T" "TEMP=$T")
+    ICON=(MINGW=TRUE)
+    ;;
+esac
+export PATH
+
+for tool in make g++; do
+  command -v $tool > /dev/null || { echo "Cannot find $tool, which is needed to build SeaBird."; exit 1; }
+done
+
+if [ "$1" = "clean" ]; then
+  find . \( -name '*.o' -o -name '*.a' \) -type f -delete
+  echo "Intermediate files deleted."
+  exit 0
+fi
+
+echo "Building betadiff, ADOL-C and newran ..."
+make -C betadiff "${SETTINGS[@]}" libbd.a || { echo "BUILD FAILED (betadiff)"; exit 1; }
+echo "Building SeaBird ..."
+make -j4 "${SETTINGS[@]}" "${ICON[@]}" PROGRAM="$PROGRAM" || { echo "BUILD FAILED (SeaBird)"; exit 1; }
+strip "$PROGRAM"
+echo "Done. The new program is $(cd ../bin && pwd)/$(basename "$PROGRAM")"

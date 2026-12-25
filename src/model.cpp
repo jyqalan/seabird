@@ -55,8 +55,8 @@ int main(int argc, char* argv[])
   #ifdef __MINGW32__
     char name[50];
     unsigned long sz=49;
-    SeaBird_header += "User name: " + string(getenv("USERNAME"));
-    SeaBird_header += "\nMachine name: " + string(getenv("COMPUTERNAME"));
+    SeaBird_header += "User name: " + string(getenv("USERNAME") ? getenv("USERNAME") : "-----");
+    SeaBird_header += "\nMachine name: " + string(getenv("COMPUTERNAME") ? getenv("COMPUTERNAME") : "-----");
     SeaBird_header += " (Microsoft Windows";
     std::ofstream supress_stderr_file ("nul");
   #else

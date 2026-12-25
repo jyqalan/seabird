@@ -6,12 +6,18 @@
 # DEBUG = -D_D2_ -lefence
 # DEBUG = -pg  # Enable profiling with gprof
 
-#BETADIFF = $(HOME)/betadiff/betadiff1
-#NEWRAN=$(HOME)/newran/newran_02C
+# Defaults, so that 'make' works without any settings. Each can be overridden, e.g. make FAST=-O0
+# The code is written in the older C++98 style.
+COMPILER ?= g++ -std=gnu++98
+FAST ?= -O2
+BETADIFF ?= betadiff
+# The program goes in ../bin so that a build never replaces the old src/SeaBird.exe
+PROGRAM ?= ../bin/seabird
+
 BETADIFF_PATH = $(BETADIFF)
 BETADIFF_HEADER = $(BETADIFF_PATH)/betadiff.h
 BETADIFF_LIB_HEADER = $(BETADIFF_PATH)/betadiff.h
-DEVELOPMENT_PATH = $(HOME)/modelling/seabird/src
+DEVELOPMENT_PATH = .
 DEVELOPMENT_HEADER = $(DEVELOPMENT_PATH)/development.h
 DEPENDENCY = makefile GetPot/GetPot.hpp
 
@@ -164,7 +170,8 @@ output.o: output.cpp output.h $(BETADIFF_LIB_HEADER) $(DEVELOPMENT_HEADER) $(DEP
 
 seabird: makefile development.o parser.o dictionary.o parameter_set.o population_processes.o population_section.o estimation_section.o output.o observations.o likelihoods.o priors.o penalties.o model.o 
 	$(CREATE_ICON)
-	$(COMPILER) -o seabird development.o parser.o parameter_set.o dictionary.o population_processes.o population_section.o estimation_section.o output.o observations.o likelihoods.o priors.o penalties.o model.o \
+	mkdir -p $(dir $(PROGRAM))
+	$(COMPILER) -o $(PROGRAM) development.o parser.o parameter_set.o dictionary.o population_processes.o population_section.o estimation_section.o output.o observations.o likelihoods.o priors.o penalties.o model.o \
 	$(L_BETADIFF) \
 	$(FAST) \
 	$(CXXFLAGS) \
